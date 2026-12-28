@@ -1,0 +1,11 @@
+---
+galaxy_info:
+  author: toneillcodes
+  description: Install Windows 11 development and reverse engineering tools via Chocolatey
+  license: MIT
+  min_ansible_version: "2.10"
+  platforms:
+    - name: Windows
+      versions:
+        - all
+dependencies: []

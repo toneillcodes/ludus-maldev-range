@@ -1,0 +1,70 @@
+---
+- name: Install base dev and RE tools via Chocolatey
+  chocolatey.chocolatey.win_chocolatey:
+    name: "{{ ludus_dev_choco_packages }}"
+    state: present
+
+- name: Install CMake and add it to the system PATH
+  chocolatey.chocolatey.win_chocolatey:
+    name: cmake
+    state: present
+    install_args: 'ADD_CMAKE_TO_PATH=System'
+
+- name: Add Sublime Text directory to the system PATH
+  ansible.windows.win_path:
+    elements:
+      - "{{ ludus_dev_sublime_path }}"
+    scope: machine
+    state: present
+
+- name: Install Visual Studio 2022 Community with C++ Desktop workload
+  chocolatey.chocolatey.win_chocolatey:
+    name: visualstudio2022community
+    state: present
+    package_params: >-
+      --quiet --wait --norestart
+      {% for wl in ludus_dev_vs_workloads %}--add {{ wl }} {% endfor %}
+      --includeRecommended
+    timeout: 3600
+  register: vs_install
+  # VS installer frequently returns 3010 (reboot required) on success
+  failed_when: vs_install.rc is defined and vs_install.rc not in [0, 3010]
+
+- name: Reboot if Visual Studio installer requested one
+  ansible.windows.win_reboot:
+    reboot_timeout: 600
+  when: vs_install.rc is defined and vs_install.rc == 3010
+
+- name: Resolve installed executable paths for Desktop shortcuts
+  ansible.windows.win_shell: |
+    $paths = @{
+      x64dbg  = (Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\x64dbg.portable\tools" -Filter "x64dbg.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+      pebear  = (Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\pebear\tools" -Filter "PE-bear.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+      procexp = (Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\sysinternals\tools" -Filter "procexp64.exe" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+      ghidra  = (Get-ChildItem -Path "C:\ProgramData\chocolatey\lib\ghidra\tools","C:\tools" -Filter "ghidraRun.bat" -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1).FullName
+    }
+    $paths | ConvertTo-Json -Compress
+  register: shortcut_paths_raw
+  changed_when: false
+
+- name: Parse resolved shortcut paths
+  ansible.builtin.set_fact:
+    shortcut_paths: "{{ shortcut_paths_raw.stdout | from_json }}"
+
+- name: Create Public Desktop shortcuts for portable RE tools
+  community.windows.win_shortcut:
+    src: "{{ item.src }}"
+    dest: "C:\\Users\\Public\\Desktop\\{{ item.name }}.lnk"
+    directory: "{{ item.src | win_dirname }}"
+    icon: "{{ item.icon | default(item.src) }}"
+    state: present
+  loop:
+    - name: "x64dbg"
+      src: "{{ shortcut_paths.x64dbg }}"
+    - name: "PE-bear"
+      src: "{{ shortcut_paths.pebear }}"
+    - name: "Process Explorer"
+      src: "{{ shortcut_paths.procexp }}"
+    - name: "Ghidra"
+      src: "{{ shortcut_paths.ghidra }}"
+  when: item.src is defined and item.src | length > 0

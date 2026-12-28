@@ -1,0 +1,55 @@
+# ==========================================
+# Secrets, Credentials & Local Overrides
+# ==========================================
+.env
+.env.*
+!.env.example
+*.local.yml
+*.local.yaml
+secrets.yml
+secrets.yaml
+vault_pass*
+.vault_pass*
+*.pem
+*.key
+id_rsa*
+id_ed25519*
+*.ppk
+
+# ==========================================
+# Ludus / Ansible Artifacts
+# ==========================================
+*.retry
+ansible.log
+*.log
+.ansible/
+__pycache__/
+*.py[cod]
+
+# ==========================================
+# Packer
+# ==========================================
+packer_cache/
+output-*/
+*.iso
+*.box
+crash.log
+
+# ==========================================
+# Backups & Temp Files
+# ==========================================
+*.bak
+*.swp
+*.swo
+*~
+tmp/
+temp/
+
+# ==========================================
+# OS & Editor Files
+# ==========================================
+.DS_Store
+Thumbs.db
+Desktop.ini
+.vscode/
+.idea/

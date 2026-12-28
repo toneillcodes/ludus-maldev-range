@@ -1,0 +1,23 @@
+---
+# Visual Studio 2022 workloads (C++ desktop + MSVC x86/x64 + Win11 SDK)
+ludus_dev_vs_workloads:
+  - Microsoft.VisualStudio.Workload.NativeDesktop
+  - Microsoft.VisualStudio.Component.VC.Tools.x86.x64
+  - Microsoft.VisualStudio.Component.Windows11SDK.22621
+
+# Chocolatey packages to install
+ludus_dev_choco_packages:
+  - git
+  - vscode
+  - python
+  - x64dbg.portable
+  - sysinternals
+  - microsoft-windows-terminal
+  - pebear
+  - openjdk
+  - ghidra
+  - notepadplusplus
+  - sublimetext4
+
+# Sublime Text installation directory to append to system PATH
+ludus_dev_sublime_path: 'C:\Program Files\Sublime Text'
